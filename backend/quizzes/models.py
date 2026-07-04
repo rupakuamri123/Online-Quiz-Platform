@@ -31,7 +31,7 @@ class Quiz(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name="quizzes")
     duration_minutes = models.IntegerField(default=30)
     is_active = models.BooleanField(default=True)
-    level = models.CharField(max_length=10, choices=LEVEL_CHOICES, default='easy')  # <-- Added
+    level = models.CharField(max_length=10, choices=LEVEL_CHOICES, default='easy')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

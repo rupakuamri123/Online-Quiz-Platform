@@ -8,9 +8,18 @@ function QuizDetailPage({ user }) {
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
+  // Fetch quiz detail
   useEffect(() => {
-    api.get(`quizzes/${id}/`).then((res) => setQuiz(res.data));
+    api
+      .get(`quizzes/${id}/`)
+      .then((res) => {
+        setQuiz(res.data);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, [id]);
 
   const handleChange = (questionId, choiceId) => {
@@ -19,30 +28,37 @@ function QuizDetailPage({ user }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
+
     const payload = {
       quiz: quiz.id,
       total_questions: quiz.questions.length,
       answers: Object.entries(answers).map(([question, selected_choice]) => ({
-        question,
+        question: parseInt(question), // ✅ ensure integer
         selected_choice,
       })),
     };
+
     try {
       const res = await api.post("attempts/", payload);
       setResult(res.data);
       setSubmitted(true);
     } catch (err) {
       alert("Error submitting quiz!");
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  if (!quiz) return <div className="text-center mt-5">Loading...</div>;
-  if (submitted)
+  if (loading) return <div className="text-center mt-5">Loading...</div>;
+
+  if (submitted && result)
     return (
       <div className="container text-center mt-5">
         <h2 className="text-success mb-3">Quiz Submitted!</h2>
         <p className="fs-4">
-          Score: <span className="fw-bold">{result.score}</span> / {result.total_questions}
+          Score: <span className="fw-bold">{result.score}</span> /{" "}
+          {result.total_questions}
         </p>
       </div>
     );
@@ -74,8 +90,12 @@ function QuizDetailPage({ user }) {
             </div>
           </div>
         ))}
-        <button type="submit" className="btn btn-success btn-lg">
-          Submit Quiz
+        <button
+          type="submit"
+          className="btn btn-success btn-lg"
+          disabled={submitting}
+        >
+          {submitting ? "Submitting..." : "Submit Quiz"}
         </button>
       </form>
     </div>

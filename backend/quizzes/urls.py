@@ -16,8 +16,8 @@ urlpatterns = [
     path('generate-questions/', views.generate_questions_view, name='generate_questions'),
     path('leaderboard/', views.leaderboard_view, name='leaderboard'),
     path('analytics/', views.user_analytics_view, name='analytics'),
-    path('', include(router.urls)),  # Yahan blank string rakhein
-     path('dashboard/', views.user_dashboard_view, name='user_dashboard'),
+    path('dashboard/', views.user_dashboard_view, name='user_dashboard'),
+    path('', include(router.urls)),  # REST endpoints like /categories/, /quizzes/, etc.
 ]
 
 # Media files serve (for development)
